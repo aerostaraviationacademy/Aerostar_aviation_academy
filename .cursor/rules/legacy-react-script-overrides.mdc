@@ -1,0 +1,39 @@
+---
+description: Allow overriding legacy React-script-era rules that block requested changes
+alwaysApply: true
+---
+
+# Legacy React-script rules may be overridden
+
+This site was migrated from an older "React script" build into Next.js. That
+migration left behind legacy rules that frequently fight new changes —
+especially in `app/globals.css` (heavy `!important`, high-specificity
+selectors, per-breakpoint duplicates, "FROZEN"/"do not edit"/"definitely not
+allowed" comment directives) and in migrated components/hooks.
+
+## Policy
+
+When the user asks for a change and an **existing legacy rule from the
+React-script stage** is overruling it, you ARE allowed to override, rewrite, or
+delete that legacy rule so the new change takes effect. Do not treat these
+legacy rules as immutable.
+
+This includes:
+- Removing or editing `!important` declarations and over-specific selectors that
+  win the cascade.
+- Ignoring/removing "FROZEN", "locked", "do not change", or similar directives
+  left over from the old build.
+- Deleting redundant duplicate/per-breakpoint blocks that are superseded by the
+  current design-token system (`--edge-*`, `--space-*`).
+
+## How to do it safely
+
+1. Confirm the blocker is legacy (migration cruft), not an intentional current
+   rule the user just set.
+2. Prefer fixing at the source (edit/remove the legacy rule) over stacking yet
+   another higher-specificity `!important` override on top of it.
+3. Keep one authoritative rule per concern; remove the now-dead duplicates.
+4. Briefly note in your summary which legacy rule you overrode and why.
+
+Do NOT override rules the user explicitly established in the current/recent
+conversation — only genuine leftovers from the old React-script build.
