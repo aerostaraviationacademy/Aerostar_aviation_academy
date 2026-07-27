@@ -1,7 +1,7 @@
 /** Local copies of Figma MCP assets */
 export const assets = {
   logo: '/assets/logo.svg',
-  footerLogo: '/assets/footer-logo.png',
+  footerLogo: '/assets/footer-logo-trim.png',
   heroStudent: '/assets/hero.png',
   aboutImage: '/assets/about.png',
   founderSheetalJadeja: '/assets/founder-sheetal-jadeja.png',

@@ -112,8 +112,8 @@ export default function AboutPage() {
             <p className="text-description text-body">{contactCopy.corporateOffice}</p>
           </div>
           <div className="contact-field">
-            <p className="text-xs font-bold uppercase tracking-wide text-primary-alt">Mobile</p>
-            <p className="text-description text-body">{contactCopy.phones.join(' | ')}</p>
+            <p className="text-xs font-bold uppercase tracking-wide text-primary-alt">WhatsApp</p>
+            <p className="text-description text-body">{contactCopy.whatsapp}</p>
           </div>
           <div className="contact-field">
             <p className="text-xs font-bold uppercase tracking-wide text-primary-alt">Email</p>

@@ -89,8 +89,8 @@ function AccordionPanel({ isOpen, children }: AccordionPanelProps) {
 export function AccordionChevron({ open }: { open: boolean }) {
   return (
     <svg
-      width="16"
-      height="16"
+      width="18"
+      height="18"
       viewBox="0 0 16 16"
       fill="none"
       aria-hidden
@@ -125,10 +125,10 @@ export default function Accordion({ entries, defaultOpenIndex = 0 }: AccordionPr
               onClick={() => setOpenIndex(isOpen ? null : index)}
               className="accordion-item__trigger flex w-full items-center justify-between gap-3 text-left"
             >
-              <span className="text-sm font-medium text-navy">{entry.title}</span>
+              <span className="accordion-item__title text-base font-semibold text-navy">{entry.title}</span>
               <span className="flex shrink-0 items-center gap-2">
                 {entry.badge ? (
-                  <span className="rounded border border-border-alt bg-bg-grey px-2 py-0.5 text-[10px] font-medium text-muted">
+                  <span className="accordion-item__badge rounded border border-border-alt bg-bg-grey px-2.5 py-1 text-xs font-medium text-muted">
                     {entry.badge}
                   </span>
                 ) : null}

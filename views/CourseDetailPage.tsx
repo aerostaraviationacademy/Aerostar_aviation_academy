@@ -35,28 +35,32 @@ export default function CourseDetailPage({ courseId }: CourseDetailPageProps) {
 
   return (
     <PageLayout>
-      <section className="stack-hero bg-primary-alt px-4 py-8 text-surface">
-        <nav className="flex flex-wrap items-center gap-2 text-body-sm text-white/72">
+      <section className="course-detail-hero stack-hero bg-primary-alt px-4 py-8 text-surface">
+        <nav className="page-breadcrumb flex flex-wrap items-center gap-2 text-sm text-white/80 sm:text-base">
           <Link href="/" className="hover:text-white">
             Home
           </Link>
-          <span>/</span>
+          <span aria-hidden="true">/</span>
           <Link href="/courses" className="hover:text-white">
             Courses
           </Link>
-          <span>/</span>
-          <span>{course.code ?? course.title}</span>
+          <span aria-hidden="true">/</span>
+          <span className="text-white">{course.code ?? course.title}</span>
         </nav>
-        <span className="inline-block rounded bg-accent-gold px-3 py-2 text-label font-semibold uppercase tracking-wide text-navy">
+        <span className="course-detail-hero__badge inline-block rounded bg-accent-gold px-3 py-2 text-sm font-semibold uppercase tracking-wide text-navy sm:text-[0.9375rem]">
           {course.programmeLabel}
         </span>
-        <h1 className="text-[1.75rem] font-bold leading-tight">{course.title}</h1>
-        <p className="text-description text-white/85">{course.tagline}</p>
+        <h1 className="course-detail-hero__title text-[1.75rem] font-bold leading-tight sm:text-[2rem]">
+          {course.title}
+        </h1>
+        <p className="course-detail-hero__tagline text-description text-white/85">{course.tagline}</p>
       </section>
 
       <section className="stack-section px-4 py-8">
-        <div className="stack-section-header-tight rounded-lg border border-border-alt bg-surface p-4 shadow-md">
-          <h3 className="text-sm font-bold text-navy">Programme Details</h3>
+        <div className="programme-details-card stack-section-header-tight rounded-lg border border-border-alt bg-surface p-5 shadow-md sm:p-6">
+          <h3 className="programme-details-card__title text-base font-bold text-navy sm:text-lg">
+            Programme Details
+          </h3>
           {[
             ...(course.code ? [['Course Code', course.code] as const] : []),
             ['Duration', course.duration],
@@ -66,18 +70,20 @@ export default function CourseDetailPage({ courseId }: CourseDetailPageProps) {
           ].map(([label, value]) => (
             <div
               key={label}
-              className="flex items-center justify-between gap-2 border-b border-border-alt py-2 last:border-b-0"
+              className="programme-details-card__row flex items-center justify-between gap-3 border-b border-border-alt py-3 last:border-b-0 sm:py-3.5"
             >
-              <span className="shrink-0 text-[11px] text-muted">{label}</span>
+              <span className="programme-details-card__label shrink-0 text-sm text-muted sm:text-[0.9375rem]">
+                {label}
+              </span>
               {label === 'Fees Structure' ? (
                 <PreviewLink
                   to="/#enquiry"
-                  className="max-w-[58%] text-right text-[11px] font-semibold leading-snug text-primary hover:underline"
+                  className="programme-details-card__value max-w-[58%] text-right text-sm font-semibold leading-snug text-primary hover:underline sm:text-[0.9375rem]"
                 >
                   Contact Now
                 </PreviewLink>
               ) : (
-                <span className="max-w-[58%] text-right text-[11px] font-semibold leading-snug text-navy">
+                <span className="programme-details-card__value max-w-[58%] text-right text-sm font-semibold leading-snug text-navy sm:text-[0.9375rem]">
                   {value}
                 </span>
               )}

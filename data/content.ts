@@ -81,7 +81,7 @@ export type Branch = { city: string; address: string; phone: string }
 export const site = {
   name: 'Aerostar Aviation Academy',
   phone: '+91 63579-83061',
-  email: 'inquiry@aerostarjet.in',
+  email: 'inquiry@aerostaraviationacademy.com',
   heroBadge: "GUJARAT'S NO.1 AVIATION TRAINING INSTITUTE",
   heroHeadline: '20,000+\u00A0Students Placed at Top Airports &\u00A0Airlines',
   heroSubheadline:
@@ -119,12 +119,13 @@ export const contactCopy = {
   description:
     'Reach our admissions team or visit any of our Gujarat centres. We are here to help you start your aviation career.',
   corporateOffice:
-    'Sun Grace 505, 5th Floor, Above Westside, Visat Gandhinagar Road, Chandkheda, Ahmedabad',
-  phones: ['+91 90990 83787', '+91 94265 17033'] as const,
-  email: 'inquiry@aerostarjet.in',
+    'A Block 1212, Ratnakaar Nine Square, Opp ITC Narmada, Near Mansi Cross Road, Judges Bunglow Rd, Ahmedabad, Gujarat 380015',
+  phones: ['+91 63579-83061'] as const,
+  whatsapp: '+91 63579-83061',
+  email: 'inquiry@aerostaraviationacademy.com',
   social: {
     facebook: '/aerostarjet',
-    instagram: '@aerostarofficial',
+    instagram: '@aerostar.india',
     youtube: '/UCW21WU2MSsuw8-jE6LPAkDA',
   },
 } as const

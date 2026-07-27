@@ -108,16 +108,15 @@ export default function ContactPage() {
                 <p className="text-description text-muted">{contactCopy.corporateOffice}</p>
               </div>
             </div>
-            {contactCopy.phones.map((phone) => (
-              <a
-                key={phone}
-                href={`tel:${phone.replace(/\s/g, '')}`}
-                className="flex min-h-12 items-center gap-3 text-xs font-semibold text-primary"
-              >
-                <img src={assets.iconPhone} alt="" className="size-5" aria-hidden />
-                {phone}
-              </a>
-            ))}
+            <a
+              href={`https://wa.me/${contactCopy.whatsapp.replace(/\D/g, '')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-12 items-center gap-3 text-xs font-semibold text-primary"
+            >
+              <img src={assets.iconPhone} alt="" className="size-5" aria-hidden />
+              WhatsApp {contactCopy.whatsapp}
+            </a>
             <a
               href={`mailto:${contactCopy.email}`}
               className="flex min-h-12 items-center text-xs font-semibold text-primary"

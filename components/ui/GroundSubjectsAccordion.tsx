@@ -31,7 +31,7 @@ export default function GroundSubjectsAccordion({ subjects }: GroundSubjectsAcco
       id: parsed.title,
       title: parsed.title,
       content: parsed.description ? (
-        <p className="text-xs leading-relaxed text-muted">{parsed.description}</p>
+        <p className="text-sm leading-relaxed text-muted sm:text-[0.9375rem]">{parsed.description}</p>
       ) : null,
     }
   })

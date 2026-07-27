@@ -25,14 +25,7 @@ export default function CourseCard({ course }: CourseCardProps) {
         <div className="course-card__content">
           <div className="course-card__title-row">
             <h3 className="course-card__title">
-              {course.id === 'cchm' ? (
-                <span className="course-card__title-text course-card__title-text--cchm">
-                  <span className="course-card__title-text-primary">Cabin Crew & Hospitality</span>
-                  <span className="course-card__title-text-secondary">Management</span>
-                </span>
-              ) : (
-                <span className="course-card__title-text">{course.title}</span>
-              )}
+              <span className="course-card__title-text">{course.title}</span>
               {course.code ? (
                 <span className="course-card__title-code">({course.code})</span>
               ) : null}

@@ -117,12 +117,12 @@ export default function CoursesPage() {
         <div className="absolute -right-16 -top-16 size-48 rounded-full bg-white/8" />
         <div className="page-hero-layout relative">
           <div>
-            <nav className="flex flex-wrap items-center gap-2 text-xs text-white/72">
+            <nav className="page-breadcrumb flex flex-wrap items-center gap-2 text-sm text-white/80 sm:text-base">
               <Link href="/" className="hover:text-white">
                 Home
               </Link>
-              <span>/</span>
-              <span>Courses</span>
+              <span aria-hidden="true">/</span>
+              <span className="text-white">Courses</span>
             </nav>
             <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight">All Courses</h1>
             <p className="text-description max-w-[320px] leading-snug text-white/84 lg:max-w-[560px]">
