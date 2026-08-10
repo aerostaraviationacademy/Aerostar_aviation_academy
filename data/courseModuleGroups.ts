@@ -344,46 +344,6 @@ export const courseModuleGroups: Record<string, ModuleGroup[]> = {
       ],
     },
   ],
-  'interior-designing': [
-    {
-      title: 'Career Specialisations',
-      modules: [
-        'Interior Designer',
-        'Furniture Designer',
-        'Exhibition Designer',
-        'Project Consultant',
-        'Display Artist',
-        'Design Consultant',
-        'Faculty',
-        'Commercial Complex Designer',
-        'Home Furnishing Designer',
-        'Tourist Resort Designer',
-      ],
-    },
-  ],
-  'fashion-designing': [
-    {
-      title: 'Design & Construction',
-      modules: [
-        'Sketching & Illustration',
-        'Pattern Construction and Drafting Methods',
-        'Garment Construction',
-        'Grading',
-        'Pattern Designing',
-        'Fashion Model Drawing',
-      ],
-    },
-    {
-      title: 'Industry & Management',
-      modules: [
-        'Production Planning and Control',
-        'Design Management & Fashion Coordination',
-        'Textile Know How',
-        'History of Garment Industries',
-        'Case Studies, Design Collection',
-      ],
-    },
-  ],
 }
 
 export function getModuleGroupsForCourse(courseId: string): ModuleGroup[] {

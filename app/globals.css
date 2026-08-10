@@ -953,7 +953,7 @@ main > section,
   }
 
   .blog-cards-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .branch-cards {
@@ -2251,6 +2251,7 @@ main button.inline-flex.min-h-12.rounded-full {
 
 .feature-cards-grid > *,
 .course-categories-grid > a,
+.course-categories-grid > .course-category-card,
 .branch-cards > .branch-card {
   height: 100%;
 }
@@ -2260,7 +2261,7 @@ main button.inline-flex.min-h-12.rounded-full {
   min-height: 0;
 }
 
-.course-categories-grid > a.course-category-card {
+.course-categories-grid > .course-category-card {
   display: grid;
   grid-template-rows: minmax(0, 3fr) minmax(0, 1fr);
   gap: 0;
@@ -2268,6 +2269,18 @@ main button.inline-flex.min-h-12.rounded-full {
   overflow: hidden;
   height: auto;
   background: var(--color-surface);
+}
+
+button.course-category-card {
+  width: 100%;
+  margin: 0;
+  border-style: solid;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
 }
 
 .course-category-card__media {
@@ -2365,7 +2378,7 @@ main button.inline-flex.min-h-12.rounded-full {
     gap: 16px;
   }
 
-  .course-categories-grid > a.course-category-card {
+  .course-categories-grid > .course-category-card {
     aspect-ratio: 1;
   }
 }
@@ -2885,7 +2898,7 @@ main button.inline-flex.min-h-12.rounded-full {
     padding: 24px;
   }
 
-  .course-categories-grid > a.course-category-card {
+  .course-categories-grid > .course-category-card {
     border-radius: 24px;
     padding: 0;
   }
@@ -3333,7 +3346,7 @@ main button.inline-flex.min-h-12.rounded-full {
     align-items: stretch;
   }
 
-  .course-categories-grid > a.course-category-card {
+  .course-categories-grid > .course-category-card {
     display: flex !important;
     flex: 1 1 0 !important;
     min-width: 0 !important;
@@ -3384,7 +3397,7 @@ main button.inline-flex.min-h-12.rounded-full {
     gap: 16px;
   }
 
-  .course-categories-grid > a.course-category-card {
+  .course-categories-grid > .course-category-card {
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -5387,7 +5400,7 @@ main > section.stack-section > .about-news-cards + .about-news-view-all {
 
 /* Square category cards on tablet + desktop (match mobile) */
 @media (min-width: 768px) {
-  .course-categories-grid > a.course-category-card {
+  .course-categories-grid > .course-category-card {
     aspect-ratio: 1 !important;
     display: grid !important;
     grid-template-rows: minmax(0, 3fr) minmax(0, 1fr) !important;
@@ -7932,6 +7945,17 @@ main > section:has(.alumni-marquee-wrap) {
   flex: 1 1 auto;
 }
 
+/* Blogs listing — 4 cards per row on desktop (match courses grid) */
+@media (min-width: 1200px) {
+  .blogs-listing-section .blog-cards-grid,
+  .blog-cards-grid:not(.about-news-cards) {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 24px !important;
+    row-gap: 24px !important;
+    column-gap: 24px !important;
+  }
+}
+
 /* ==========================================================================
    Listing pages â€” align hero headings + subheads with card grid left edge
    ========================================================================== */
@@ -9952,8 +9976,8 @@ h4,
 
 @media (min-width: 1200px) {
   .courses-listing-section .courses-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 28px !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 24px !important;
   }
 }
 

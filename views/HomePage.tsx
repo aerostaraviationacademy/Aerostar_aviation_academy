@@ -1,4 +1,4 @@
-﻿'use client'
+'use client'
 
 import { useState, type FormEvent } from 'react'
 import PreviewLink from '../components/layout/PreviewLink'
@@ -14,6 +14,8 @@ import TestimonialsCarousel from '../components/ui/TestimonialsCarousel'
 import WhyChooseCarousel from '../components/ui/WhyChooseCarousel'
 import CtaBanner from '../components/sections/CtaBanner'
 import FaqAccordion from '../components/ui/FaqAccordion'
+import { useLeadCaptureModal } from '../context/ModalProvider'
+import type { LeadCaptureEntryId } from '../data/modalConfig'
 import { assets } from '../data/assets'
 import {
   aboutCopy,
@@ -30,6 +32,35 @@ import {
   whyChoose,
   whyChooseCopy,
 } from '../data/content'
+
+export type HomePageCoursesCategory = {
+  label: string
+  description?: string
+  href?: string
+  image: string | null
+  imageAlt: string
+}
+
+export type HomePageProps = {
+  /** Hero lead-capture CTA — default brochure download */
+  heroLeadEntryId?: LeadCaptureEntryId
+  /** Override for “Find The Best Course For You” cards */
+  coursesCopy?: {
+    overline: string
+    heading: string
+    categories: readonly HomePageCoursesCategory[]
+    seeMoreHref?: string
+    seeMoreLabel?: string
+  }
+  /** Enquiry form course dropdown options */
+  admissionCourseOptions?: readonly string[]
+  /**
+   * When true, course cards open the Fast Track lead modal instead of
+   * linking to /courses (used by the Meta ads /fasttrackcourses landing).
+   */
+  courseCardsOpenLeadCapture?: boolean
+  courseLeadEntryId?: LeadCaptureEntryId
+}
 
 const formFieldClass =
   'min-h-10 w-full rounded-lg border border-border-alt bg-bg-grey px-3 text-xs text-placeholder outline-none focus:border-primary'
@@ -72,8 +103,15 @@ function PartnerLogoBatch({
   )
 }
 
-export default function HomePage() {
+export default function HomePage({
+  heroLeadEntryId = 'hero_brochure',
+  coursesCopy = homepageCoursesCopy,
+  admissionCourseOptions = homepageAdmissionCopy.courseOptions,
+  courseCardsOpenLeadCapture = false,
+  courseLeadEntryId = 'courses_placement',
+}: HomePageProps = {}) {
   const [admissionSubmitted, setAdmissionSubmitted] = useState(false)
+  const { openLeadCapture } = useLeadCaptureModal()
 
   const handleAdmissionSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -109,7 +147,7 @@ export default function HomePage() {
               )}
             </h1>
             <p className="homepage-hero__body text-description text-white/82">{site.heroSubheadline}</p>
-            <LeadCaptureButton entryId="hero_brochure" className="homepage-hero__cta-wrap" />
+            <LeadCaptureButton entryId={heroLeadEntryId} className="homepage-hero__cta-wrap" />
             <div className="homepage-hero__stats" role="group" aria-label="Aerostar achievements">
               <div className="homepage-hero__partners-cluster">
                 <p className="homepage-hero__stat-line homepage-hero__stat-line--accent">
@@ -195,33 +233,68 @@ export default function HomePage() {
 
       <section className="stack-section px-4 py-10">
         <div className="stack-section-header text-center">
-          <SectionLabel className="justify-center">{homepageCoursesCopy.overline}</SectionLabel>
+          <SectionLabel className="justify-center">{coursesCopy.overline}</SectionLabel>
           <h2 className="text-heading-lg font-extrabold tracking-tight text-navy-deep">
-            {homepageCoursesCopy.heading}
+            {coursesCopy.heading}
           </h2>
         </div>
         <div className="course-categories-grid grid grid-cols-2 gap-4">
-          {homepageCoursesCopy.categories.map((category) => (
-            <PreviewLink
-              key={category.label}
-              to={category.href}
-              className="course-category-card overflow-hidden rounded-2xl border border-border bg-surface shadow-sm"
-            >
-              <div className="course-category-card__media">
-                <img
-                  className="course-category-card__image"
-                  src={category.image}
-                  alt={category.imageAlt}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-              <div className="course-category-card__label-wrap">
-                <p className="course-category-card__label">{category.label}</p>
-              </div>
-            </PreviewLink>
-          ))}
+          {coursesCopy.categories.map((category) => {
+            const cardInner = (
+              <>
+                <div className="course-category-card__media">
+                  {category.image ? (
+                    <img
+                      className="course-category-card__image"
+                      src={category.image}
+                      alt={category.imageAlt}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : null}
+                </div>
+                <div className="course-category-card__label-wrap">
+                  <p className="course-category-card__label">{category.label}</p>
+                </div>
+              </>
+            )
+
+            if (courseCardsOpenLeadCapture) {
+              return (
+                <button
+                  key={category.label}
+                  type="button"
+                  className="course-category-card overflow-hidden rounded-2xl border border-border bg-surface shadow-sm"
+                  onClick={() => openLeadCapture(courseLeadEntryId)}
+                  aria-label={`${category.label} — enquire about Fast Track Courses`}
+                >
+                  {cardInner}
+                </button>
+              )
+            }
+
+            return (
+              <PreviewLink
+                key={category.label}
+                to={category.href ?? '/courses'}
+                className="course-category-card overflow-hidden rounded-2xl border border-border bg-surface shadow-sm"
+              >
+                {cardInner}
+              </PreviewLink>
+            )
+          })}
         </div>
+        {coursesCopy.seeMoreHref ? (
+          <div className="mt-6 flex justify-center">
+            <PreviewLink
+              to={coursesCopy.seeMoreHref}
+              className="pill-cta pill-cta--outline inline-flex min-h-12 items-center rounded-full border border-primary px-6 text-xs font-bold text-primary"
+            >
+              {coursesCopy.seeMoreLabel ?? 'See More'}
+              <Chevron className="ml-1.5" />
+            </PreviewLink>
+          </div>
+        ) : null}
       </section>
 
       <section id="why-choose" className="why-choose-section stack-section bg-primary py-10">
@@ -331,7 +404,7 @@ export default function HomePage() {
               defaultValue=""
               placeholder="Select course"
               required
-              options={homepageAdmissionCopy.courseOptions.map((option) => ({
+              options={admissionCourseOptions.map((option) => ({
                 value: option,
                 label: option,
               }))}

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aerostar Design System</title>
+  <style>
+    :root {
+      --navy: #0a0f2e;
+      --primary: #004ef6;
+      --accent: #ffd600;
+      --accent-dark: #190b5e;
+      --muted: #636363;
+      --muted-light: #9097b4;
+      --surface: #ffffff;
+      --bg-light: #eef3ff;
+      --bg-grey: #f5f5f5;
+      --border: #e0e0e0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Poppins, Arial, sans-serif;
+      background: #dfe3ee;
+      color: var(--navy);
+    }
+    .deck {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px 80px;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      margin: -24px -16px 24px;
+      background: rgba(10, 15, 46, 0.92);
+      color: #fff;
+      backdrop-filter: blur(8px);
+    }
+    .toolbar strong { font-weight: 600; }
+    .toolbar button {
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      background: var(--accent);
+      color: var(--accent-dark);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .slide {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 40px 44px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 28px rgb(10 15 46 / 0.08);
+      min-height: 520px;
+      page-break-after: always;
+    }
+    .slide.cover {
+      background: var(--navy);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 560px;
+      position: relative;
+      overflow: hidden;
+    }
+    .slide.cover::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 64px;
+      background: var(--primary);
+    }
+    .eyebrow {
+      display: inline-block;
+      width: 64px;
+      height: 6px;
+      background: var(--accent);
+      margin-bottom: 16px;
+    }
+    .cover h1 { font-size: 48px; margin: 8px 0 12px; line-height: 1.1; }
+    .cover p { color: #c8d0e8; max-width: 640px; font-size: 18px; }
+    .cover .meta { margin-top: 40px; color: var(--accent); letter-spacing: 0.08em; font-size: 13px; font-weight: 600; }
+    h2 { font-size: 28px; margin: 0 0 8px; }
+    .sub { color: var(--muted); margin: 0 0 28px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+    .card {
+      background: var(--bg-light);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 16px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+    .swatch {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    .swatch .chip { height: 72px; }
+    .swatch .meta { padding: 10px; }
+    .swatch .name { font-weight: 600; font-size: 13px; }
+    .swatch .hex { color: var(--primary); font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+    .swatch .use { color: var(--muted); font-size: 11px; margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); vertical-align: top; font-size: 14px; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+    td code, .mono { font-family: ui-monospace, Consolas, monospace; color: var(--primary); }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 22px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .pill-yellow { background: var(--accent); color: var(--accent-dark); }
+    .pill-blue { background: var(--primary); color: #fff; }
+    .pill-outline { background: #fff; border: 1px solid var(--border); color: var(--navy); }
+    .course-mock {
+      width: 240px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgb(15 23 42 / 0.08);
+      box-shadow: 0 10px 28px rgb(10 15 46 / 0.07);
+      background: #fff;
+    }
+    .course-mock .media { height: 150px; background: var(--primary); }
+    .course-mock .body { padding: 12px; }
+    .course-mock .title { font-weight: 600; font-size: 13px; line-height: 1.3; margin: 0 0 4px; }
+    .course-mock .code { color: var(--muted); font-size: 12px; margin: 0 0 18px; }
+    .course-mock .dur { color: var(--primary); font-size: 12px; text-align: right; margin: 0; }
+    .do { background: #eaf8ef; }
+    .dont { background: #fdebec; }
+    .do h3 { color: #1b7a3d; }
+    .dont h3 { color: #b42318; }
+    ul { margin: 0; padding-left: 18px; }
+    li { margin: 8px 0; line-height: 1.4; font-size: 14px; }
+    @media (max-width: 800px) {
+      .grid-2, .grid-4, .grid-5 { grid-template-columns: 1fr 1fr; }
+      .slide { padding: 24px; }
+      .cover h1 { font-size: 32px; }
+    }
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none; }
+      .slide { box-shadow: none; border: 1px solid #ddd; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <div class="toolbar">
+      <strong>Aerostar Design System</strong>
+      <div>
+        <button type="button" onclick="window.print()">Print / Save as PDF</button>
+      </div>
+    </div>
+
+    <section class="slide cover">
+      <div class="eyebrow"></div>
+      <div class="meta">AEROSTAR AVIATION ACADEMY</div>
+      <h1>Design System</h1>
+      <p>Colors, typography, spacing, components, and layout rules extracted from the live Next.js site.</p>
+    </section>
+
+    <section class="slide">
+      <h2>System overview</h2>
+      <p class="sub">What this deck captures from production CSS &amp; components</p>
+      <div class="grid-2">
+        <div class="card"><h3>Brand</h3><p>Navy + electric blue + yellow accent. Clean aviation / education look.</p></div>
+        <div class="card"><h3>Type</h3><p>Poppins 400–800. Hero, headings, labels, body floor ≥16px on desktop.</p></div>
+        <div class="card"><h3>Layout</h3><p>Max width ~1224px, shared --edge-gutter, full-bleed blue sections.</p></div>
+        <div class="card"><h3>Components</h3><p>Pills, course/blog cards, accordions, footer, lead-capture modals.</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>Color palette</h2>
+      <p class="sub">Tokens from <code>@theme</code> in <code>app/globals.css</code></p>
+      <div class="grid-5">
+        <div class="swatch"><div class="chip" style="background:#004ef6"></div><div class="meta"><div class="name">Primary Blue</div><div class="hex">#004EF6</div><div class="use">CTAs, links, blue sections</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#0a0f2e"></div><div class="meta"><div class="name">Navy</div><div class="hex">#0A0F2E</div><div class="use">Text, footer, deep surfaces</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#ffd600"></div><div class="meta"><div class="name">Accent Yellow</div><div class="hex">#FFD600</div><div class="use">Highlights, badges, dots</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#190b5e"></div><div class="meta"><div class="name">Accent Dark</div><div class="hex">#190B5E</div><div class="use">Text on yellow CTAs</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#ffffff"></div><div class="meta"><div class="name">Surface</div><div class="hex">#FFFFFF</div><div class="use">Page &amp; card backgrounds</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#eef3ff"></div><div class="meta"><div class="name">BG Light</div><div class="hex">#EEF3FF</div><div class="use">Soft blue fills</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#f5f5f5"></div><div class="meta"><div class="name">BG Grey</div><div class="hex">#F5F5F5</div><div class="use">Listing / form fields</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#636363"></div><div class="meta"><div class="name">Muted</div><div class="hex">#636363</div><div class="use">Secondary copy</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#e0e0e0"></div><div class="meta"><div class="name">Border</div><div class="hex">#E0E0E0</div><div class="use">Hairlines &amp; cards</div></div></div>
+        <div class="swatch"><div class="chip" style="background:#eceeff"></div><div class="meta"><div class="name">Avatar BG</div><div class="hex">#ECEEFF</div><div class="use">Count chips, slots</div></div></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>Typography</h2>
+      <p class="sub">Font: Poppins (400, 500, 600, 700, 800)</p>
+      <table>
+        <thead>
+          <tr><th>Style</th><th>Size</th><th>Notes</th><th>Use</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Hero</strong></td><td class="mono">2rem / 32px</td><td>LH 1.2 · tracking -0.03em</td><td>Homepage &amp; page heroes</td></tr>
+          <tr><td><strong>Heading LG</strong></td><td class="mono">1.5rem / 24px</td><td>LH 1.2 · weight 700–800</td><td>Section titles</td></tr>
+          <tr><td><strong>Heading MD</strong></td><td class="mono">1.25rem / 20px</td><td>LH 1.4</td><td>Sub-sections, cards</td></tr>
+          <tr><td><strong>Body (desktop)</strong></td><td class="mono">16px+</td><td>LH 1.6 · weight 400</td><td>Descriptions, paragraphs</td></tr>
+          <tr><td><strong>Body (mobile)</strong></td><td class="mono">14px</td><td>LH 1.55</td><td>.text-description base</td></tr>
+          <tr><td><strong>Label / Overline</strong></td><td class="mono">0.75rem / 12px</td><td>Uppercase · wide tracking</td><td>Eyebrows, form labels</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="slide">
+      <h2>Spacing &amp; layout</h2>
+      <p class="sub">Edge tokens + content rhythm</p>
+      <table>
+        <tbody>
+          <tr><td><code>--edge-max-w</code></td><td>~1224px</td><td>Content column max width</td></tr>
+          <tr><td><code>--edge-gutter</code></td><td>16–48px</td><td>Shared horizontal inset</td></tr>
+          <tr><td><code>--edge-section</code></td><td>48 / 60 / 64px</td><td>Section vertical padding</td></tr>
+          <tr><td><code>--space-block</code></td><td>24 → 32px</td><td>Between major blocks</td></tr>
+          <tr><td><code>--space-body-cta</code></td><td>24px</td><td>Copy → CTA gap</td></tr>
+          <tr><td><code>--space-hero-item</code></td><td>12px</td><td>Hero stack rhythm</td></tr>
+          <tr><td>Breakpoints</td><td>768 / 1024 / 1200</td><td>Tablet · desktop floor · desktop</td></tr>
+          <tr><td>Radius</td><td>16–28px</td><td>Cards, media, shells</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="slide">
+      <h2>Core components</h2>
+      <p class="sub">Patterns used across the site</p>
+      <div style="display:flex; gap:28px; flex-wrap:wrap; align-items:flex-start;">
+        <div>
+          <p style="margin:0 0 10px; color:var(--muted); font-size:12px; font-weight:600;">Primary CTA</p>
+          <span class="pill pill-yellow">ENROLL NOW</span>
+          <p style="margin:18px 0 10px; color:var(--muted); font-size:12px; font-weight:600;">Filter chips</p>
+          <span class="pill pill-blue" style="margin-right:8px;">All courses</span>
+          <span class="pill pill-outline">Aviation 6</span>
+        </div>
+        <div>
+          <p style="margin:0 0 10px; color:var(--muted); font-size:12px; font-weight:600;">Course card</p>
+          <div class="course-mock">
+            <div class="media"></div>
+            <div class="body">
+              <p class="title">Aviation, Hospitality &amp; Travel Management</p>
+              <p class="code">(AHTM)</p>
+              <p class="dur">14 Months</p>
+            </div>
+          </div>
+        </div>
+        <div style="flex:1; min-width:260px;">
+          <div class="card" style="margin-bottom:10px;"><h3>Accordion</h3><p>Curriculum / FAQ — measured height panels</p></div>
+          <div class="card" style="margin-bottom:10px;"><h3>Lead modal</h3><p>Name / phone / email for brochure &amp; Fast Track PDF</p></div>
+          <div class="card" style="margin-bottom:10px;"><h3>Footer</h3><p>3-col desktop · compact mobile · social icons</p></div>
+          <div class="card"><h3>Grids</h3><p>Desktop courses &amp; blogs 4-up · tablet/mobile 2-up</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>Motion &amp; interaction</h2>
+      <p class="sub">Presence without noise</p>
+      <div class="grid-2">
+        <div class="card"><h3>Card hover</h3><p>Lift ~2px + soft shadow · no child transforms</p></div>
+        <div class="card"><h3>Marquees</h3><p>Partners, placements, alumni — pause on hover</p></div>
+        <div class="card"><h3>Accordions</h3><p>~360ms height ease · chevron rotate</p></div>
+        <div class="card"><h3>Header</h3><p>Hide on scroll down / reveal on scroll up</p></div>
+        <div class="card"><h3>Forms</h3><p>Focus ring primary · 48px min tap targets</p></div>
+        <div class="card"><h3>Reduced motion</h3><p>Animations off via prefers-reduced-motion</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>Design rules</h2>
+      <p class="sub">Keep the system coherent</p>
+      <div class="grid-2">
+        <div class="card do">
+          <h3>Do</h3>
+          <ul>
+            <li>Use Primary #004EF6 for interactive actions</li>
+            <li>Keep desktop body copy ≥ 16px</li>
+            <li>Align cards in equal-height grids</li>
+            <li>Prefer tokens over one-off hex values</li>
+            <li>Full-bleed blue sections; content in column</li>
+            <li>Yellow accent for emphasis, not large fills</li>
+          </ul>
+        </div>
+        <div class="card dont">
+          <h3>Don't</h3>
+          <ul>
+            <li>Stack more !important on legacy CSS</li>
+            <li>Use Inter / system fonts for brand UI</li>
+            <li>Purple gradients or glow aesthetics</li>
+            <li>Tiny 10–11px body text on desktop</li>
+            <li>Misaligned durations across course cards</li>
+            <li>Cards-in-hero or cluttered first viewport</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>Where to find it in code</h2>
+      <p class="sub">Single sources of truth</p>
+      <table>
+        <tbody>
+          <tr><td><strong>Tokens &amp; theme</strong></td><td><code>app/globals.css → @theme</code></td></tr>
+          <tr><td><strong>Spacing system</strong></td><td><code>app/globals.css → --space-* / --edge-*</code></td></tr>
+          <tr><td><strong>Font loading</strong></td><td><code>app/layout.tsx → next/font Poppins</code></td></tr>
+          <tr><td><strong>Course / category data</strong></td><td><code>data/content.ts</code></td></tr>
+          <tr><td><strong>Lead-capture copy</strong></td><td><code>data/modalConfig.ts</code></td></tr>
+          <tr><td><strong>Assets</strong></td><td><code>data/assets.ts + public/assets/</code></td></tr>
+          <tr><td><strong>Components</strong></td><td><code>components/ui/* · components/layout/*</code></td></tr>
+          <tr><td><strong>Page compositions</strong></td><td><code>views/*</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+</body>
+</html>

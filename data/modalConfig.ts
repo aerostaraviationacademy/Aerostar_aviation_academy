@@ -14,10 +14,10 @@ export const leadCaptureConfig: Record<LeadCaptureEntryId, LeadCaptureConfig> = 
       'Enter your details and our team will share the full Aerostar course brochure with you.',
   },
   courses_placement: {
-    buttonLabel: 'Placement Performance 2025–26',
-    modalTitle: 'Placement Performance 2025–26',
+    buttonLabel: 'Fast Track Courses',
+    modalTitle: 'Fast Track Courses',
     modalDescription:
-      'Enter your details to request our latest placement performance report for the 2025–26 academic year.',
+      'Enter your details and our team will share the Fast Track Courses details PDF with you.',
   },
   placements_placement: {
     buttonLabel: 'Placement Performance 2025–26',

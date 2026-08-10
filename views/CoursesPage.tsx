@@ -124,11 +124,11 @@ export default function CoursesPage() {
               <span aria-hidden="true">/</span>
               <span className="text-white">Courses</span>
             </nav>
-            <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight">All Courses</h1>
+            <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight">Certificate Courses</h1>
             <p className="text-description max-w-[320px] leading-snug text-white/84 lg:max-w-[560px]">
               Explore our curriculum built with industry experts. Select a category to narrow your search.
             </p>
-            <LeadCaptureButton entryId="courses_placement" className="page-hero-cta-wrap" />
+            <LeadCaptureButton entryId="hero_brochure" className="page-hero-cta-wrap" />
           </div>
         </div>
       </section>

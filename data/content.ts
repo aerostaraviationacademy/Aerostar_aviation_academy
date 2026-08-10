@@ -1,9 +1,9 @@
-﻿import { assets } from './assets'
+import { assets } from './assets'
 import { blogPosts } from './blogs'
 
 export type NavLink = { label: string; href: string }
 
-export type CourseCategory = 'aviation' | 'fashion-interior' | 'hospitality' | 'tours'
+export type CourseCategory = 'aviation' | 'hospitality' | 'tours' | 'pilot-license'
 
 export const COURSE_CATEGORY_PARAM = 'category'
 
@@ -16,7 +16,7 @@ export function parseCoursesCategoryParam(value: string | null): CourseCategory 
     value === 'aviation' ||
     value === 'hospitality' ||
     value === 'tours' ||
-    value === 'fashion-interior'
+    value === 'pilot-license'
   ) {
     return value
   }
@@ -207,15 +207,30 @@ export const homepageCoursesCopy = {
       imageAlt: 'Tours and travel training at Aerostar',
     },
     {
-      label: 'Fashion & Interior Designing',
-      categoryId: 'fashion-interior',
-      description: 'Fashion & Interior Designing Courses — Find The Best Design Course',
-      href: getCoursesCategoryHref('fashion-interior'),
-      image: assets.courseCategoryFashionInterior,
-      imageAlt: 'Fashion and interior design training at Aerostar',
+      label: 'Pilot License',
+      categoryId: 'pilot-license',
+      description: 'Pilot License Courses — Find The Best Pilot Training Course For You',
+      href: getCoursesCategoryHref('pilot-license'),
+      image: assets.courseCpl,
+      imageAlt: 'Commercial and private pilot license training at Aerostar',
     },
   ],
 } as const
+
+/** Fast Track Certificate Programme (Meta ads — /fasttrackcourses) */
+export {
+  FAST_TRACK_CATEGORY_PARAM,
+  fastTrackCourseCategories,
+  fastTrackCourseNames,
+  fastTrackCourses,
+  fastTrackHomepageCoursesCopy,
+  getFastTrackCourseById,
+  getFastTrackCourseCountByCategory,
+  getFastTrackCoursesCategoryHref,
+  parseFastTrackCategoryParam,
+  type FastTrackCategoryId,
+  type FastTrackCourse,
+} from './fastTrackCourses'
 
 export const whyChooseCopy = {
   overline: 'Why Choose Aerostar?',
@@ -281,7 +296,7 @@ export const homepageAdmissionCopy = {
     'Online Academy',
   ],
   qualificationOptions: ["High School", 'Diploma', "Bachelor's Degree", "Master's Degree", 'PhD', 'Other'],
-  courseOptions: ['Aviation', 'Hospitality', 'Tours & Travelling', 'Fashion & Interior Designing'],
+  courseOptions: ['Aviation', 'Hospitality', 'Tours & Travelling', 'Pilot License'],
   submitLabel: 'Get In Touch',
 } as const
 
@@ -290,7 +305,7 @@ export const courseCategories: { id: 'all' | CourseCategory; label: string }[] =
   { id: 'aviation', label: 'Aviation' },
   { id: 'hospitality', label: 'Hospitality' },
   { id: 'tours', label: 'Tours & Travelling' },
-  { id: 'fashion-interior', label: 'Fashion & Interior Designing' },
+  { id: 'pilot-license', label: 'Pilot License' },
 ]
 
 export const courses: Course[] = [
@@ -369,7 +384,7 @@ export const courses: Course[] = [
       'A Commercial Pilot License (CPL) is a qualification that permits the holder to act as a pilot of an aircraft and be paid for his/her work. Aircraft: Cessna 152 / Cessna 172 / Tecnam P2006T. Age: 18 Years (Completed). Medical: Class I & Class II. Note: The student should be proficient in English.',
     duration: '18 Months',
     schedule: 'Contact admissions for schedule',
-    categories: ['aviation'],
+    categories: ['pilot-license'],
     image: assets.courseCpl,
     programmeLabel: 'Pilot Training Programme',
     tagline: 'Train to become a commercial airline pilot',
@@ -395,7 +410,7 @@ export const courses: Course[] = [
       'A Private Pilot License (PPL) is a qualification that permits the holder to act as a hobby pilot of an aircraft and he/she cannot be paid for his/her work. Flying Hours: 40 in Single Engine + 10 hours in Simulator. Aircraft: Cessna 172. Medical: Class II. Note: The student should be proficient in English.',
     duration: '6 Months',
     schedule: 'Contact admissions for schedule',
-    categories: ['aviation'],
+    categories: ['pilot-license'],
     image: assets.coursePpl,
     programmeLabel: 'Pilot Training Programme',
     tagline: 'Take your first step into the cockpit',
@@ -424,36 +439,6 @@ export const courses: Course[] = [
     image: assets.courseHtcs,
     programmeLabel: 'Hospitality Programme',
     tagline: 'Excel in hospitality, travel and customer service',
-  },
-  {
-    id: 'interior-designing',
-    title: 'Professional in Interior Designing',
-    badge: 'Interior',
-    description:
-      'Develop creative and technical skills in space planning, materials, colour theory and design software.',
-    overview:
-      'The Professional in Interior Designing course is structured to develop creative and technical skills required to shape modern interior spaces. The program includes modules on space planning, material knowledge, color theory, furniture design, and software tools like AutoCAD and SketchUp. Students are encouraged to think innovatively while learning practical applications of design principles. The course also emphasizes portfolio development and client communication. With experienced faculty and project-based learning, our students are prepared for successful careers in residential, commercial, and institutional interior design firms.',
-    duration: '14 Months',
-    schedule: '5 days a week',
-    categories: ['fashion-interior'],
-    image: assets.courseInteriorDesigning,
-    programmeLabel: 'Interior Designing Programme',
-    tagline: 'Design functional and beautiful interior spaces',
-  },
-  {
-    id: 'fashion-designing',
-    title: 'Professional in Fashion Designing',
-    badge: 'Fashion',
-    description:
-      'Nurture creativity in garment construction, textile science, fashion illustration and pattern making.',
-    overview:
-      'The Professional in Fashion Designing course is designed to nurture creativity and technical proficiency in the world of fashion. It covers essential aspects like garment construction, textile science, fashion illustration, pattern making, and design concepts. Students also gain exposure to industry-relevant software and trend forecasting techniques. Emphasis is placed on portfolio development and runway presentation skills to build confidence and professionalism. With expert guidance and hands-on training, our learners are well-prepared for careers in fashion houses, boutiques, export firms, and independent design ventures.',
-    duration: '14 Months',
-    schedule: '5 days a week',
-    categories: ['fashion-interior'],
-    image: assets.courseFashionDesigning,
-    programmeLabel: 'Fashion Designing Programme',
-    tagline: 'Build a creative career in fashion design',
   },
 ]
 
