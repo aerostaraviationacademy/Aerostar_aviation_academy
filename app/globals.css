@@ -2221,7 +2221,8 @@ main div:has(> .text-label) + p.text-description {
   }
 
   .admission-form--grid > button[type='submit'],
-  .admission-form--grid > label:has(textarea) {
+  .admission-form--grid > label:has(textarea),
+  .admission-form--grid > .admission-form__error {
     grid-column: 1 / -1;
   }
 }
@@ -4448,6 +4449,36 @@ main > section.courses-hero-section.bg-primary-alt.text-surface {
 
 .lead-capture-modal__submit:hover {
   background: #2435d9;
+}
+
+.lead-capture-modal__submit:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.lead-capture-modal__error,
+.admission-form__error {
+  margin: 0;
+  color: #c62828;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.admission-form .header-cta:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.lead-capture-button__thank-you-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.page-hero-cta-wrap .lead-capture-button__thank-you-wrap,
+.homepage-hero__cta-wrap .lead-capture-button__thank-you-wrap {
+  align-items: inherit;
 }
 
 @media (min-width: 768px) {

@@ -73,6 +73,8 @@ export default function Footer() {
                 className="footer-brand__logo"
                 width={220}
                 height={60}
+                loading="lazy"
+                decoding="async"
               />
             </PreviewLink>
             <p className="footer-brand__text">

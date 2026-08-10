@@ -8,8 +8,10 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { usePathname } from 'next/navigation'
 import LeadCaptureModal from '../components/ui/LeadCaptureModal'
 import { leadCaptureConfig, type LeadCaptureEntryId } from '../data/modalConfig'
+import { submitLead, type LeadCourseContext } from '../utils/leads'
 
 type LeadCaptureFormData = {
   name: string
@@ -17,8 +19,11 @@ type LeadCaptureFormData = {
   email: string
 }
 
+type LeadCaptureStatus = 'idle' | 'submitting' | 'error'
+
 type ModalContextValue = {
-  openLeadCapture: (entryId: LeadCaptureEntryId) => void
+  /** `context` carries the course when opened from a Fast Track detail page. */
+  openLeadCapture: (entryId: LeadCaptureEntryId, context?: LeadCourseContext) => void
   closeLeadCapture: () => void
   submitLeadCapture: (data: LeadCaptureFormData) => void
   activeEntryId: LeadCaptureEntryId | null
@@ -28,26 +33,56 @@ type ModalContextValue = {
 const ModalContext = createContext<ModalContextValue | null>(null)
 
 export function ModalProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname()
   const [activeEntryId, setActiveEntryId] = useState<LeadCaptureEntryId | null>(null)
+  const [activeCourse, setActiveCourse] = useState<LeadCourseContext | null>(null)
   const [thankYouEntryId, setThankYouEntryId] = useState<LeadCaptureEntryId | null>(null)
+  const [status, setStatus] = useState<LeadCaptureStatus>('idle')
 
-  const openLeadCapture = useCallback((entryId: LeadCaptureEntryId) => {
-    setThankYouEntryId(null)
-    setActiveEntryId(entryId)
-  }, [])
+  const openLeadCapture = useCallback(
+    (entryId: LeadCaptureEntryId, context?: LeadCourseContext) => {
+      setThankYouEntryId(null)
+      setStatus('idle')
+      setActiveCourse(context ?? null)
+      setActiveEntryId(entryId)
+    },
+    [],
+  )
 
   const closeLeadCapture = useCallback(() => {
     setActiveEntryId(null)
+    setActiveCourse(null)
+    setStatus('idle')
   }, [])
 
   const submitLeadCapture = useCallback(
-    (_data: LeadCaptureFormData) => {
+    (data: LeadCaptureFormData) => {
       if (!activeEntryId) return
       const submittedEntry = activeEntryId
-      setActiveEntryId(null)
-      setThankYouEntryId(submittedEntry)
+      setStatus('submitting')
+
+      submitLead({
+        entryId: submittedEntry,
+        formType: 'modal',
+        name: data.name,
+        phone: data.phone,
+        email: data.email,
+        pagePath: pathname,
+        courseId: activeCourse?.courseId,
+        courseTitle: activeCourse?.courseTitle,
+      })
+        .then(() => {
+          setActiveEntryId(null)
+          setActiveCourse(null)
+          setStatus('idle')
+          setThankYouEntryId(submittedEntry)
+        })
+        .catch(() => {
+          // Keep the modal open with the details intact so the lead can retry.
+          setStatus('error')
+        })
     },
-    [activeEntryId],
+    [activeEntryId, activeCourse, pathname],
   )
 
   const value = useMemo(
@@ -70,6 +105,8 @@ export function ModalProvider({ children }: { children: ReactNode }) {
         <LeadCaptureModal
           title={activeConfig.modalTitle}
           description={activeConfig.modalDescription}
+          submitting={status === 'submitting'}
+          error={status === 'error'}
           onClose={closeLeadCapture}
           onSubmit={submitLeadCapture}
         />

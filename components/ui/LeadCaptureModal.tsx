@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 type LeadCaptureModalProps = {
   title: string
   description: string
+  submitting?: boolean
+  error?: boolean
   onClose: () => void
   onSubmit: (data: { name: string; phone: string; email: string }) => void
 }
@@ -12,6 +14,8 @@ const fieldClass =
 export default function LeadCaptureModal({
   title,
   description,
+  submitting = false,
+  error = false,
   onClose,
   onSubmit,
 }: LeadCaptureModalProps) {
@@ -40,6 +44,7 @@ export default function LeadCaptureModal({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (submitting) return
     onSubmit({ name: name.trim(), phone: phone.trim(), email: email.trim() })
   }
 
@@ -114,8 +119,14 @@ export default function LeadCaptureModal({
             />
           </label>
 
-          <button type="submit" className="lead-capture-modal__submit">
-            Submit
+          {error ? (
+            <p className="lead-capture-modal__error" role="alert">
+              Something went wrong sending your details. Please try again.
+            </p>
+          ) : null}
+
+          <button type="submit" className="lead-capture-modal__submit" disabled={submitting}>
+            {submitting ? 'Submitting…' : 'Submit'}
           </button>
         </form>
       </div>
