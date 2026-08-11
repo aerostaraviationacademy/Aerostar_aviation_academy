@@ -98,7 +98,10 @@ export default function FastTrackCourseDetailPage({ courseId }: FastTrackCourseD
             </div>
           ))}
           <div className="course-card__cta-wrap">
-            <LeadCaptureButton entryId="courses_placement" />
+            <LeadCaptureButton
+              entryId="courses_placement"
+              course={{ courseId: course.id, courseTitle: course.title }}
+            />
           </div>
         </div>
 

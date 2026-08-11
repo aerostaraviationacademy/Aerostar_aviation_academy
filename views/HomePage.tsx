@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
+import { usePathname } from 'next/navigation'
 import PreviewLink from '../components/layout/PreviewLink'
 import PageLayout from '../components/layout/PageLayout'
 import SectionLabel from '../components/ui/SectionLabel'
@@ -15,6 +16,8 @@ import WhyChooseCarousel from '../components/ui/WhyChooseCarousel'
 import CtaBanner from '../components/sections/CtaBanner'
 import FaqAccordion from '../components/ui/FaqAccordion'
 import { useLeadCaptureModal } from '../context/ModalProvider'
+import HoneypotField from '../components/ui/HoneypotField'
+import { LEAD_HONEYPOT_FIELD, submitLead } from '../utils/leads'
 import type { LeadCaptureEntryId } from '../data/modalConfig'
 import { assets } from '../data/assets'
 import {
@@ -111,11 +114,43 @@ export default function HomePage({
   courseLeadEntryId = 'courses_placement',
 }: HomePageProps = {}) {
   const [admissionSubmitted, setAdmissionSubmitted] = useState(false)
+  const [admissionSubmitting, setAdmissionSubmitting] = useState(false)
+  const [admissionError, setAdmissionError] = useState(false)
   const { openLeadCapture } = useLeadCaptureModal()
+  const pathname = usePathname()
 
-  const handleAdmissionSubmit = (event: FormEvent<HTMLFormElement>) => {
+  // On /fasttrackcourses this same form is a Fast Track lead — `submitLead`
+  // derives the source from the path, so no per-page wiring is needed here.
+  const handleAdmissionSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setAdmissionSubmitted(true)
+    if (admissionSubmitting) return
+
+    const formData = new FormData(event.currentTarget)
+    const readField = (field: string) => String(formData.get(field) ?? '').trim()
+
+    setAdmissionSubmitting(true)
+    setAdmissionError(false)
+
+    try {
+      await submitLead({
+        entryId: null,
+        formType: 'enquiry',
+        name: readField('fullName'),
+        phone: readField('phone'),
+        email: readField('email'),
+        pagePath: pathname,
+        nearestAcademy: readField('nearestAcademy'),
+        qualification: readField('qualification'),
+        courseInterested: readField('courseInterested'),
+        message: readField('message'),
+        [LEAD_HONEYPOT_FIELD]: readField(LEAD_HONEYPOT_FIELD),
+      })
+      setAdmissionSubmitted(true)
+    } catch {
+      setAdmissionError(true)
+    } finally {
+      setAdmissionSubmitting(false)
+    }
   }
 
   // Split the headline into a dramatic accent "hook" (the leading token, e.g.
@@ -163,10 +198,14 @@ export default function HomePage({
             </div>
           </div>
           <div className="homepage-hero__media relative min-w-0">
+            {/* LCP image — must stay eager, and jump the queue ahead of the
+                below-fold assets the browser also discovers in this document. */}
             <img
               className="homepage-hero__image"
               src={assets.heroStudent}
               alt="Aerostar Aviation Academy students and staff in professional aviation uniforms"
+              fetchPriority="high"
+              decoding="async"
             />
           </div>
         </div>
@@ -175,7 +214,13 @@ export default function HomePage({
       <section className="stack-section px-4 py-10">
         <div className="about-preview-layout">
           <div className="about-preview-layout__media overflow-hidden rounded-3xl bg-bg-image shadow-lg">
-            <img alt="Training session" className="about-preview-layout__image" src={assets.aboutImage} />
+            <img
+              alt="Training session"
+              className="about-preview-layout__image"
+              src={assets.aboutImage}
+              loading="lazy"
+              decoding="async"
+            />
           </div>
           <div className="about-preview-layout__copy">
             <SectionLabel>{aboutCopy.overline}</SectionLabel>
@@ -332,6 +377,8 @@ export default function HomePage({
             <img
               alt="Aerostar infrastructure"
               src={infrastructureCopy.gallery[0].src}
+              loading="lazy"
+              decoding="async"
             />
           </div>
         </div>
@@ -374,10 +421,12 @@ export default function HomePage({
             className="admission-form admission-form--grid mx-auto w-full max-w-[300px] stack-form rounded-lg border border-border-alt bg-surface p-4 shadow-md"
             onSubmit={handleAdmissionSubmit}
           >
+          <HoneypotField />
           <label className="stack-field block">
             <span className="text-xs font-semibold text-navy">Nearest Academy *</span>
             <FormSelect
               defaultValue=""
+              name="nearestAcademy"
               placeholder="Select academy"
               required
               options={homepageAdmissionCopy.nearestAcademyOptions.map((option) => ({
@@ -390,6 +439,7 @@ export default function HomePage({
             <span className="text-xs font-semibold text-navy">Highest Qualification *</span>
             <FormSelect
               defaultValue=""
+              name="qualification"
               placeholder="Select qualification"
               required
               options={homepageAdmissionCopy.qualificationOptions.map((option) => ({
@@ -402,6 +452,7 @@ export default function HomePage({
             <span className="text-xs font-semibold text-navy">Course Interested *</span>
             <FormSelect
               defaultValue=""
+              name="courseInterested"
               placeholder="Select course"
               required
               options={admissionCourseOptions.map((option) => ({
@@ -412,26 +463,53 @@ export default function HomePage({
           </label>
           <label className="stack-field block">
             <span className="text-xs font-semibold text-navy">Full Name *</span>
-            <input placeholder="Your full name" className={formFieldClass} type="text" />
+            <input
+              required
+              name="fullName"
+              autoComplete="name"
+              placeholder="Your full name"
+              className={formFieldClass}
+              type="text"
+            />
           </label>
           <label className="stack-field block">
             <span className="text-xs font-semibold text-navy">Email Address *</span>
-            <input placeholder="your@email.com" className={formFieldClass} type="email" />
+            <input
+              required
+              name="email"
+              autoComplete="email"
+              placeholder="your@email.com"
+              className={formFieldClass}
+              type="email"
+            />
           </label>
           <label className="stack-field block">
             <span className="text-xs font-semibold text-navy">Mobile Number *</span>
-            <input placeholder="+91" className={formFieldClass} type="text" />
+            <input
+              required
+              name="phone"
+              autoComplete="tel"
+              placeholder="+91"
+              className={formFieldClass}
+              type="tel"
+            />
           </label>
           <label className="stack-field block">
             <span className="text-xs font-semibold text-navy">Message</span>
             <textarea
               rows={3}
+              name="message"
               placeholder="Your message"
               className="w-full rounded-lg border border-border-alt bg-bg-grey px-3 py-2 text-xs text-placeholder outline-none focus:border-primary"
             />
           </label>
-          <EnrollCtaButton type="submit">
-            {homepageAdmissionCopy.submitLabel}
+          {admissionError ? (
+            <p className="admission-form__error" role="alert">
+              Something went wrong sending your details. Please try again.
+            </p>
+          ) : null}
+          <EnrollCtaButton type="submit" disabled={admissionSubmitting}>
+            {admissionSubmitting ? 'Submitting…' : homepageAdmissionCopy.submitLabel}
           </EnrollCtaButton>
           </form>
         )}

@@ -23,7 +23,15 @@ export default function CourseCard({ course, hrefBase = '/courses' }: CourseCard
         aria-label={`View ${displayTitle}`}
       />
       <div className="course-card__media">
-        {image ? <img alt={course.title} className="course-card__image" src={image} /> : null}
+        {image ? (
+          <img
+            alt={course.title}
+            className="course-card__image"
+            src={image}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : null}
       </div>
 
       <div className="course-card__body">

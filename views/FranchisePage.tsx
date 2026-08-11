@@ -1,22 +1,30 @@
 'use client'
 
+import { usePathname } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
 import FormSelect from '../components/ui/FormSelect'
 import PageLayout from '../components/layout/PageLayout'
 import { EnrollCtaButton, enrollCtaClassName } from '../components/ui/EnrollCtaButton'
 import CtaBanner from '../components/sections/CtaBanner'
+import HoneypotField from '../components/ui/HoneypotField'
 import { PartnerTagGrid } from '../components/ui/PartnerMarquee'
 import SectionLabel from '../components/ui/SectionLabel'
 import { franchiseCopy } from '../data/content'
+import { LEAD_HONEYPOT_FIELD, submitLead } from '../utils/leads'
 
 export default function FranchisePage() {
   const [isSubmitted, setIsSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [hasError, setHasError] = useState(false)
+  const pathname = usePathname()
 
   const scrollToEnquiry = () => {
     document.getElementById('partner-enquiry')?.scrollIntoView({ behavior: 'smooth' })
   }
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  // Partner enquiries get their own `franchise` bucket — they are not course
+  // leads and must not land with brochure or Fast Track traffic.
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = event.currentTarget
 
@@ -24,8 +32,32 @@ export default function FranchisePage() {
       form.reportValidity()
       return
     }
+    if (isSubmitting) return
 
-    setIsSubmitted(true)
+    const formData = new FormData(form)
+    const readField = (field: string) => String(formData.get(field) ?? '').trim()
+
+    setIsSubmitting(true)
+    setHasError(false)
+
+    try {
+      await submitLead({
+        entryId: null,
+        formType: 'franchise',
+        name: readField('name'),
+        phone: readField('mobile'),
+        email: readField('email'),
+        pagePath: pathname,
+        state: readField('state'),
+        message: readField('message'),
+        [LEAD_HONEYPOT_FIELD]: readField(LEAD_HONEYPOT_FIELD),
+      })
+      setIsSubmitted(true)
+    } catch {
+      setHasError(true)
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -91,6 +123,7 @@ export default function FranchisePage() {
             className="admission-form admission-form--grid mx-auto w-full max-w-[300px] stack-form rounded-lg border border-border-alt bg-surface p-4 shadow-md"
             onSubmit={handleSubmit}
           >
+            <HoneypotField />
             {[
               { label: 'Name *', placeholder: 'Your full name', type: 'text', name: 'name' },
               { label: 'Email *', placeholder: 'your@email.com', type: 'email', name: 'email' },
@@ -129,7 +162,14 @@ export default function FranchisePage() {
                 className="w-full rounded-lg border border-border-alt bg-bg-grey px-3 py-2 text-xs text-placeholder outline-none focus:border-primary"
               />
             </label>
-            <EnrollCtaButton type="submit">Submit Now</EnrollCtaButton>
+            {hasError ? (
+              <p className="admission-form__error" role="alert">
+                Something went wrong sending your details. Please try again.
+              </p>
+            ) : null}
+            <EnrollCtaButton type="submit" disabled={isSubmitting}>
+              {isSubmitting ? 'Submitting…' : 'Submit Now'}
+            </EnrollCtaButton>
           </form>
         )}
       </section>

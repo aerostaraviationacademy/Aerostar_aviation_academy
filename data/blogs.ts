@@ -15,7 +15,7 @@ export type BlogPost = {
 }
 
 const blogFallback = {
-  image: '/assets/about.png',
+  image: '/assets/about.jpg',
   imageAlt: 'Aerostar Aviation Academy blog',
 } as const
 

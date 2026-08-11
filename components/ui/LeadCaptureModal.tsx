@@ -1,9 +1,19 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import HoneypotField from './HoneypotField'
+import { LEAD_HONEYPOT_FIELD } from '../../utils/leads'
+
 type LeadCaptureModalProps = {
   title: string
   description: string
+  submitting?: boolean
+  error?: boolean
   onClose: () => void
-  onSubmit: (data: { name: string; phone: string; email: string }) => void
+  onSubmit: (data: {
+    name: string
+    phone: string
+    email: string
+    [LEAD_HONEYPOT_FIELD]: string
+  }) => void
 }
 
 const fieldClass =
@@ -12,6 +22,8 @@ const fieldClass =
 export default function LeadCaptureModal({
   title,
   description,
+  submitting = false,
+  error = false,
   onClose,
   onSubmit,
 }: LeadCaptureModalProps) {
@@ -40,7 +52,18 @@ export default function LeadCaptureModal({
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    onSubmit({ name: name.trim(), phone: phone.trim(), email: email.trim() })
+    if (submitting) return
+
+    // The three visible fields are controlled; the trap is left uncontrolled
+    // and read off the form, so nothing has to re-render when a bot fills it.
+    const honeypot = String(new FormData(event.currentTarget).get(LEAD_HONEYPOT_FIELD) ?? '')
+
+    onSubmit({
+      name: name.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
+      [LEAD_HONEYPOT_FIELD]: honeypot,
+    })
   }
 
   return (
@@ -72,6 +95,8 @@ export default function LeadCaptureModal({
         </p>
 
         <form className="lead-capture-modal__form" onSubmit={handleSubmit}>
+          <HoneypotField />
+
           <label className="lead-capture-modal__field">
             <span className="lead-capture-modal__label">Full Name *</span>
             <input
@@ -114,8 +139,14 @@ export default function LeadCaptureModal({
             />
           </label>
 
-          <button type="submit" className="lead-capture-modal__submit">
-            Submit
+          {error ? (
+            <p className="lead-capture-modal__error" role="alert">
+              Something went wrong sending your details. Please try again.
+            </p>
+          ) : null}
+
+          <button type="submit" className="lead-capture-modal__submit" disabled={submitting}>
+            {submitting ? 'Submitting…' : 'Submit'}
           </button>
         </form>
       </div>
