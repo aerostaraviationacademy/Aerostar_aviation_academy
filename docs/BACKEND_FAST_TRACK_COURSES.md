@@ -107,15 +107,17 @@ Every form on the site now posts to this one endpoint. `formType` distinguishes 
 
 UTM / Meta params are snapshotted into `sessionStorage` on first load and replayed at submit. This matters because ad params land on the *landing* URL, and client-side navigation to a detail page drops the query string — without this, `courseId` and campaign data would never appear on the same lead. Captured: `utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `utm_id`, `fbclid`, `gclid`, `msclkid`, plus `landingPath` and `referrer`.
 
-### Wiring the CRM
+### Wiring the CRM — Odoo, implemented
 
-The route handler is the integration seam, not the CRM:
+Leads reach Odoo (`aerostaroffline.odoo.com`) over **XML-RPC** via `utils/odoo.ts`. Set `ODOO_URL`, `ODOO_DATABASE`, `ODOO_USERNAME` and `ODOO_API_KEY` in `.env.local` (template in `.env.example`). Odoo gives credentials, not an inbound webhook URL — hence a real client rather than a `fetch`.
 
-- Set `LEADS_WEBHOOK_URL` (and optionally `LEADS_WEBHOOK_TOKEN`, sent as `Authorization: Bearer`) to forward every lead as JSON.
-- With no webhook set it logs `[leads] captured …` to the server console — fine for staging, **not** for live ads traffic.
-- To use a lead API hosted elsewhere instead, set `NEXT_PUBLIC_LEADS_ENDPOINT` and this route is bypassed entirely.
+Fast Track leads land as `crm.lead` records with `type: 'opportunity'`, `source_id` = the existing **Meta** UTM source, and a **`Fast Track` tag** — that tag is what keeps this funnel queryable and separate from the brochure bucket. `description` carries the submitted page URL, the course, and the full attribution block.
 
-A failed forward returns 502 and the UI keeps the filled form with a retry prompt, so a CRM outage does not silently swallow paid traffic.
+Fallbacks, in order: `ODOO_*` → `LEADS_WEBHOOK_URL` (plain JSON POST, optional `LEADS_WEBHOOK_TOKEN` as `Authorization: Bearer`) → console log. `NEXT_PUBLIC_LEADS_ENDPOINT` bypasses the route entirely.
+
+A failed create returns 502 and the UI keeps the filled form with a retry prompt, so a CRM outage does not silently swallow paid traffic. The failure branch logs the **whole lead**, so it stays recoverable if the visitor never retries.
+
+**Not yet done:** one verification submission against the live instance. Everything is proven against a local stand-in, which does not exercise this instance's required fields, access rights or record rules.
 
 ### Fulfilment — the Fast Track PDF
 
@@ -124,12 +126,14 @@ Fulfilment is config-driven per lead entry, via `fulfilment` in `data/modalConfi
 | Entry | Fulfilment |
 |---|---|
 | `courses_placement` (Fast Track) | `/fast-track-courses.pdf` → saved as `Aerostar-Fast-Track-Courses.pdf` |
-| `hero_brochure` (Certificate) | `null` — team-fulfilled, unchanged |
+| `hero_brochure` (Certificate) | `/course-brochure.pdf` → saved as `Aerostar-Course-Brochure.pdf` |
 | `placements_placement` | `null` — team-fulfilled |
 
-On a successful submit the thank-you state shows a download link for that entry. `null` means no link — the team fulfils out of band. The certificate funnel is deliberately left as-is; point its `fulfilment` at `/course-brochure.pdf` if instant download is wanted there too. **Never** point the Fast Track entry at the certificate brochure.
+The file downloads **automatically on submit**; `null` means no download and the team fulfils out of band. **Never** point the Fast Track entry at the certificate brochure, or vice versa — the two funnels must not hand over each other's file.
 
-It is a real anchor rather than a scripted download because the submit is now async — a programmatic click after `await` falls outside the user-gesture window and browsers block it.
+The download is fired **synchronously inside the submit click**, before the `await` on the CRM POST (`context/ModalProvider.tsx`). That ordering is load-bearing: a programmatic download after `await` falls outside the user-gesture window and browsers block it silently. The consequence is that the file is handed over before the lead is confirmed stored — the same bargain `/apply` already makes, and the right one here, since withholding the PDF from a paid visitor because the CRM hiccuped costs more than an occasional unmatched download.
+
+The thank-you state still renders a real `<a download>` as a **fallback**, for anyone whose browser blocked the automatic download. A ref guard stops a retry after a failed submit from downloading a second copy.
 
 #### The PDF
 
@@ -145,9 +149,16 @@ It was **15.5 MB → 2.0 MB**. PowerPoint had exported every photo as PNG; those
 
 `partner-association-brochure.pdf` is still a 574-byte placeholder stub and **needs a real file from the client** — nothing in the repo can generate it.
 
-### Still open — production hardening
+### Spam protection — implemented
 
-- **No rate limiting or spam protection on `POST /api/leads`.** It is an unauthenticated public endpoint, so it can be flooded with junk leads or used to hammer the CRM webhook. Add IP-based rate limiting (and ideally a honeypot field or captcha) before pointing paid ad traffic at it.
+`POST /api/leads` is public and unauthenticated, so two checks run **before** anything reaches Odoo:
+
+- **Honeypot** (`components/ui/HoneypotField.tsx`) on every form. A filled trap returns a normal-looking `200` and drops the lead — a 4xx would tell the bot which field caught it. Never included in the CRM payload.
+- **IP rate limit** (`utils/rateLimit.ts`) — 5 submissions per IP per 10 minutes, `429` with `Retry-After`.
+
+No captcha, deliberately: it costs conversions on a paid funnel. Revisit only if these two prove insufficient.
+
+Watch for one failure mode: if a browser ever autofills the honeypot, that visitor's lead is dropped **silently**. The field is `tabIndex={-1}`, `autoComplete="off"` and named outside the autofill vocabulary to prevent it, but this has not been confirmed in a real browser yet.
 
 ## SEO / indexing
 

@@ -24,16 +24,21 @@ export const leadCaptureConfig: Record<LeadCaptureEntryId, LeadCaptureConfig> = 
     buttonLabel: 'Download Course Brochure',
     modalTitle: 'Download Course Brochure',
     modalDescription:
-      'Enter your details and our team will share the full Aerostar course brochure with you.',
-    // Certificate funnel stays team-fulfilled — flip this to
-    // `/course-brochure.pdf` if instant download is wanted there too.
-    fulfilment: null,
+      'Enter your details and the full Aerostar course brochure will download right away.',
+    // The 11-page certificate brochure. Kept deliberately separate from the
+    // Fast Track PDF below — the two funnels must never hand over each other's
+    // file.
+    fulfilment: {
+      url: '/course-brochure.pdf',
+      fileName: 'Aerostar-Course-Brochure.pdf',
+      linkLabel: 'Download Course Brochure',
+    },
   },
   courses_placement: {
     buttonLabel: 'Fast Track Courses',
     modalTitle: 'Fast Track Courses',
     modalDescription:
-      'Enter your details and our team will share the Fast Track Courses details PDF with you.',
+      'Enter your details and the Fast Track Courses details PDF will download right away.',
     // Fast Track funnel fulfilment — deliberately NOT the certificate brochure.
     // Supplied asset: replace the file at this path to update it.
     fulfilment: {

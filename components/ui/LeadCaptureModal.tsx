@@ -1,11 +1,19 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import HoneypotField from './HoneypotField'
+import { LEAD_HONEYPOT_FIELD } from '../../utils/leads'
+
 type LeadCaptureModalProps = {
   title: string
   description: string
   submitting?: boolean
   error?: boolean
   onClose: () => void
-  onSubmit: (data: { name: string; phone: string; email: string }) => void
+  onSubmit: (data: {
+    name: string
+    phone: string
+    email: string
+    [LEAD_HONEYPOT_FIELD]: string
+  }) => void
 }
 
 const fieldClass =
@@ -45,7 +53,17 @@ export default function LeadCaptureModal({
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (submitting) return
-    onSubmit({ name: name.trim(), phone: phone.trim(), email: email.trim() })
+
+    // The three visible fields are controlled; the trap is left uncontrolled
+    // and read off the form, so nothing has to re-render when a bot fills it.
+    const honeypot = String(new FormData(event.currentTarget).get(LEAD_HONEYPOT_FIELD) ?? '')
+
+    onSubmit({
+      name: name.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
+      [LEAD_HONEYPOT_FIELD]: honeypot,
+    })
   }
 
   return (
@@ -77,6 +95,8 @@ export default function LeadCaptureModal({
         </p>
 
         <form className="lead-capture-modal__form" onSubmit={handleSubmit}>
+          <HoneypotField />
+
           <label className="lead-capture-modal__field">
             <span className="lead-capture-modal__label">Full Name *</span>
             <input

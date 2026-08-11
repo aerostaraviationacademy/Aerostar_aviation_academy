@@ -6,10 +6,11 @@ import FormSelect from '../components/ui/FormSelect'
 import PageLayout from '../components/layout/PageLayout'
 import { EnrollCtaButton, enrollCtaClassName } from '../components/ui/EnrollCtaButton'
 import CtaBanner from '../components/sections/CtaBanner'
+import HoneypotField from '../components/ui/HoneypotField'
 import { PartnerTagGrid } from '../components/ui/PartnerMarquee'
 import SectionLabel from '../components/ui/SectionLabel'
 import { franchiseCopy } from '../data/content'
-import { submitLead } from '../utils/leads'
+import { LEAD_HONEYPOT_FIELD, submitLead } from '../utils/leads'
 
 export default function FranchisePage() {
   const [isSubmitted, setIsSubmitted] = useState(false)
@@ -49,6 +50,7 @@ export default function FranchisePage() {
         pagePath: pathname,
         state: readField('state'),
         message: readField('message'),
+        [LEAD_HONEYPOT_FIELD]: readField(LEAD_HONEYPOT_FIELD),
       })
       setIsSubmitted(true)
     } catch {
@@ -121,6 +123,7 @@ export default function FranchisePage() {
             className="admission-form admission-form--grid mx-auto w-full max-w-[300px] stack-form rounded-lg border border-border-alt bg-surface p-4 shadow-md"
             onSubmit={handleSubmit}
           >
+            <HoneypotField />
             {[
               { label: 'Name *', placeholder: 'Your full name', type: 'text', name: 'name' },
               { label: 'Email *', placeholder: 'your@email.com', type: 'email', name: 'email' },

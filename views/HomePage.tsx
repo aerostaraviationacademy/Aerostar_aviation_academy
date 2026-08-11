@@ -16,7 +16,8 @@ import WhyChooseCarousel from '../components/ui/WhyChooseCarousel'
 import CtaBanner from '../components/sections/CtaBanner'
 import FaqAccordion from '../components/ui/FaqAccordion'
 import { useLeadCaptureModal } from '../context/ModalProvider'
-import { submitLead } from '../utils/leads'
+import HoneypotField from '../components/ui/HoneypotField'
+import { LEAD_HONEYPOT_FIELD, submitLead } from '../utils/leads'
 import type { LeadCaptureEntryId } from '../data/modalConfig'
 import { assets } from '../data/assets'
 import {
@@ -142,6 +143,7 @@ export default function HomePage({
         qualification: readField('qualification'),
         courseInterested: readField('courseInterested'),
         message: readField('message'),
+        [LEAD_HONEYPOT_FIELD]: readField(LEAD_HONEYPOT_FIELD),
       })
       setAdmissionSubmitted(true)
     } catch {
@@ -419,6 +421,7 @@ export default function HomePage({
             className="admission-form admission-form--grid mx-auto w-full max-w-[300px] stack-form rounded-lg border border-border-alt bg-surface p-4 shadow-md"
             onSubmit={handleAdmissionSubmit}
           >
+          <HoneypotField />
           <label className="stack-field block">
             <span className="text-xs font-semibold text-navy">Nearest Academy *</span>
             <FormSelect

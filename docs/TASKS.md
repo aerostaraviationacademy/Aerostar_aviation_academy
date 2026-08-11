@@ -1,10 +1,12 @@
 # Task status — Aerostar Aviation Academy
 
-Last updated: 2026-08-10. Companion to [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md)
+Last updated: 2026-08-11. Companion to [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md)
 (the *how* for everything still open) and [BACKEND_FAST_TRACK_COURSES.md](./BACKEND_FAST_TRACK_COURSES.md)
 (the Fast Track funnel contract).
 
-Nothing below is committed yet — all of it is in the working tree.
+Items 1–27 are committed (`7e762d9 Wire lead capture pipeline and cut page weight`).
+Items 28–31 — spam protection and the Odoo CRM integration — are in the working
+tree, not yet committed.
 
 ---
 
@@ -80,32 +82,68 @@ Design was unchanged throughout — that was the explicit constraint.
 |---|---|---|
 | 27 | `captureLeadAttribution()` crash risk | It read `sessionStorage` **outside** its try/catch. In locked-down privacy modes even reading throws, and this runs from an effect on the ad landing page — an escaping error could have taken the page down. All storage access now guarded |
 
+### Spam protection (was P6)
+
+| # | Task | Result |
+|---|---|---|
+| 28 | Honeypot on every form | `components/ui/HoneypotField.tsx`, one hidden input named by `LEAD_HONEYPOT_FIELD`. A filled trap returns a **normal-looking 200** and drops the lead — a 4xx would tell the bot which field caught it. Checked *before* validation, so bots learn nothing there either. Stripped from the payload, so it never reaches the CRM |
+| 29 | IP rate limit | `utils/rateLimit.ts` — sliding window, **5 submissions per IP per 10 minutes**, `429` + `Retry-After`. Both checks run **before** the CRM forward, so junk never reaches Odoo. A rejected request is not recorded, so a flooder cannot hold their own window open |
+
+### PDF fulfilment
+
+| # | Task | Result |
+|---|---|---|
+| 32 | Both CTAs download their own PDF | `hero_brochure` was `null` (team-fulfilled); it now hands over `/course-brochure.pdf`. `courses_placement` keeps `/fast-track-courses.pdf`. No crossover between funnels |
+| 33 | Download automatically on submit | Fired synchronously inside the submit click — after the `await` browsers block it. Thank-you screen keeps a download link as a fallback; a ref guard prevents a double download on retry |
+| 34 | Verify the supplied PDFs | Client re-sent both source files. `Fast_Track_Courses.pdf` is **byte-identical** (same MD5) to the live one. The brochure is the **uncompressed 15.5 MB original** of the live 2.0 MB file — compared with PyMuPDF: text identical on all 11 pages, 4 pages pixel-identical, worst page 3% of pixels differing by an imperceptible amount. Live file kept; serving the original would make every download 7.6× heavier for no visible gain. Originals stored in the gitignored `source-assets/` |
+
+### Odoo CRM (was P1–P3)
+
+| # | Task | Result |
+|---|---|---|
+| 30 | Wire the pipeline to Odoo | `utils/odoo.ts` — dependency-free XML-RPC client (authenticate → uid cache → `execute_kw`), 15s timeout. Credentials in `.env.local`; `.env.example` committed as the template |
+| 31 | Map to `crm.lead` | See the mapping table in [IMPLEMENTATION_PLAN.md](./IMPLEMENTATION_PLAN.md). Verified against the live instance: creates `type: 'opportunity'`, reuses the existing `Meta` / `Website` UTM sources, puts the funnel bucket on `tag_ids`, and writes the submitted page URL into `description` |
+| P7 | Log the full lead on failure | **Done.** Both webhook branches and the Odoo branch now log the whole `lead` object, not just its id, so a CRM outage leaves the submission recoverable from server output |
+
+Spam handling and the Odoo mapping were verified with live POSTs against a
+production build, the latter against a local stand-in for Odoo so no test
+records were written to the real CRM:
+
+```
+honeypot filled              -> 200 {ok:true}, lead dropped, warning logged
+honeypot + invalid fields    -> 200, no validation leak
+6th post from one IP         -> 429, retry-after: 600
+fast_track lead              -> crm.lead: type=opportunity, source_id=Meta,
+                                tag_ids=[Fast Track], description carries the URL
+utm_campaign=%               -> wildcard escaped, junk record creation refused
+Odoo returns a fault         -> 502 + full lead in the log
+```
+
 ---
 
 ## ⏳ Pending
 
-### Blocked on Odoo credentials
+### Not yet verified against the real Odoo
 
 | # | Task | Note |
 |---|---|---|
-| P1 | Point the pipeline at Odoo CRM | Set `LEADS_WEBHOOK_URL` (+ optional `LEADS_WEBHOOK_TOKEN`). **Until then leads only print to the server console** — fine for staging, not for live ads |
-| P2 | Map fields to `crm.lead` | Odoo takes an **Automation webhook** (17+) or **XML-RPC** — not necessarily a plain JSON URL. The integration shape decides how much code this is |
-| P3 | End-to-end test | Submit from `/fasttrackcourses`, a Fast Track detail page, and the homepage enquiry form; confirm all three arrive tagged `fast_track` with `courseId` |
-| P4 | Browser-level test of the three new forms | Contact / Apply / Franchise were verified at the API layer and by checking the rendered `name` attributes, but **the click-through itself is unexercised** — the Chrome extension was not connected |
+| P3 | End-to-end test against the live CRM | The mapping is proven against a local stand-in, which validates our code but **not** this instance's required fields, access rights or record rules on `crm.lead`. Those only surface against the real thing, and a wrong mapping shows up to visitors as a form error. One deliberate submission settles it. **No test records have been written to the production database** (10,695 real leads) |
+| P4 | Browser-level click-through | Every form carries the field names its handler reads — including the hidden native `<select>` in `FormSelect` — verified in the rendered HTML. What is still unexercised: the click round-trip, and **whether Chrome autofill ever fills the honeypot**, which would silently drop a real lead. The extension would not pair (installed in Chrome Profile 5, but no browser registers) |
 
 ### Blocked on the client
 
 | # | Task | Note |
 |---|---|---|
 | P5 | `partner-association-brochure.pdf` | Still a 574-byte placeholder stub. Nothing in the repo can generate it — the real file has to come from the client |
+| P8 | Check live Meta ad creatives for old `.png` URLs | ~45 images were renamed `.png` → `.jpg`. Everything inside the site is updated (grep-verified), but an external link to an old path now 404s |
+| — | Confirm Fast Track `robots: index:false` | Fast Track routes are de-indexed so they do not compete with the main catalogue. Needs marketing sign-off before going live |
 
-### Production hardening — decide before paid traffic
+### Deployment
 
-| # | Task | Risk if skipped |
+| # | Task | Note |
 |---|---|---|
-| P6 | **Rate limiting on `POST /api/leads`** | Public, unauthenticated. Can be flooded with junk leads or used to hammer the Odoo webhook. **The one genuine blocker** |
-| P7 | Log the full lead on webhook failure | Today the failure branch logs only the lead *id*. If Odoo is down and the visitor doesn't retry, that lead is unrecoverable. One-line change |
-| P8 | Check live Meta ad creatives for old `.png` URLs | ~45 images were renamed `.png` → `.jpg`. Everything inside the site is updated, but an external link to an old path now 404s |
+| D1 | Set the four `ODOO_*` vars in the hosting environment | `.env.local` is local-only and gitignored. Without them the route falls back to console logging and no lead reaches the CRM |
+| D2 | Shared rate-limit store if this scales out | `utils/rateLimit.ts` keeps counters in module memory, so the limit is **per instance**. On several serverless instances the effective limit multiplies. Swap `hitsByKey` for Redis/Upstash at that point; the call signature does not change |
 
 ### Optional — not requested, listed only so the choice is yours
 
@@ -120,6 +158,7 @@ Design was unchanged throughout — that was the explicit constraint.
 
 ## Housekeeping
 
-- **Nothing is committed.** All work above is uncommitted in the working tree.
+- Items 1–27 are in `7e762d9`. Items 28–31 (spam protection, Odoo) are **uncommitted** in the working tree.
+- **`.env.local` holds live credentials and must never be committed.** `.gitignore` covers `.env*.local` but **not** a plain `.env` — do not create one.
 - `npm run lint` fails with "couldn't find eslint.config.js" — **pre-existing**, unrelated to this work. `next build` runs its own lint and passes.
 - Build status: `npx tsc --noEmit` clean, `next build` green, 49 pages generated.

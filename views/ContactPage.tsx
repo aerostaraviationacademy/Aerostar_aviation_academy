@@ -8,9 +8,10 @@ import { EnrollCtaButton } from '../components/ui/EnrollCtaButton'
 import FormSuccessMessage from '../components/ui/FormSuccessMessage'
 import SectionLabel from '../components/ui/SectionLabel'
 import CtaBanner from '../components/sections/CtaBanner'
-import { assets } from '../data/assets'
+import HoneypotField from '../components/ui/HoneypotField'
+import { LocationIcon, WhatsappIcon } from '../components/ui/ContactIcons'
 import { branches, contactCopy } from '../data/content'
-import { submitLead } from '../utils/leads'
+import { LEAD_HONEYPOT_FIELD, submitLead } from '../utils/leads'
 
 const CONTACT_FIELDS = [
   { label: 'Full Name *', placeholder: 'Your full name', name: 'fullName', type: 'text', required: true, autoComplete: 'name' },
@@ -49,6 +50,7 @@ export default function ContactPage() {
         city: readField('city'),
         campusPreference: readField('campusPreference'),
         message: readField('message'),
+        [LEAD_HONEYPOT_FIELD]: readField(LEAD_HONEYPOT_FIELD),
       })
       setSubmitted(true)
     } catch {
@@ -90,6 +92,7 @@ export default function ContactPage() {
             className="contact-form stack-form rounded-lg border border-border-alt bg-surface p-6 shadow-md"
             onSubmit={handleSubmit}
           >
+            <HoneypotField />
             {CONTACT_FIELDS.map((field) => (
               <label key={field.label} className="stack-field block">
                 <span className="text-xs font-semibold text-navy">{field.label}</span>
@@ -160,7 +163,7 @@ export default function ContactPage() {
           <h2 className="text-heading-md font-bold text-navy">Contact</h2>
           <div className="contact-info-card stack-copy rounded-2xl border border-border bg-surface p-6 shadow-md">
             <div className="flex items-start gap-3">
-              <img src={assets.iconPhone} alt="" className="mt-1 size-5" aria-hidden />
+              <LocationIcon className="mt-1 size-5 shrink-0 text-primary" />
               <div>
                 <p className="text-xs font-semibold text-navy">Corporate Office</p>
                 <p className="text-description text-muted">{contactCopy.corporateOffice}</p>
@@ -172,7 +175,7 @@ export default function ContactPage() {
               rel="noopener noreferrer"
               className="flex min-h-12 items-center gap-3 text-xs font-semibold text-primary"
             >
-              <img src={assets.iconPhone} alt="" className="size-5" aria-hidden />
+              <WhatsappIcon className="size-5 shrink-0" />
               WhatsApp {contactCopy.whatsapp}
             </a>
             <a

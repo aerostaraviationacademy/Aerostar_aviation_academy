@@ -24,12 +24,14 @@ export default function LeadCaptureButton({
       {showThankYou ? (
         <div className="lead-capture-button__thank-you-wrap">
           <p className="lead-capture-button__thank-you form-success-celebrate" role="status">
-            Thank you! We&apos;ll be in touch shortly.
+            {config.fulfilment
+              ? 'Thank you! Your download has started.'
+              : "Thank you! We'll be in touch shortly."}
           </p>
           {config.fulfilment ? (
-            /* A real anchor, not a scripted download: the submit is async, so a
-               programmatic click lands outside the user-gesture window and gets
-               blocked. */
+            /* The download already fired on submit (see ModalProvider). This
+               anchor is the fallback for anyone whose browser blocked it —
+               a real link, so it always works on a direct click. */
             <a
               href={config.fulfilment.url}
               download={config.fulfilment.fileName}

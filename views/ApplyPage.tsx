@@ -3,12 +3,13 @@
 import { usePathname } from 'next/navigation'
 import { useRef, useState, type FormEvent } from 'react'
 import FormSelect from '../components/ui/FormSelect'
+import HoneypotField from '../components/ui/HoneypotField'
 import PageLayout from '../components/layout/PageLayout'
 import { EnrollCtaButton } from '../components/ui/EnrollCtaButton'
 import SectionLabel from '../components/ui/SectionLabel'
 import { applyCopy, courses } from '../data/content'
 import { triggerFileDownload } from '../utils/downloadFile'
-import { submitLead } from '../utils/leads'
+import { LEAD_HONEYPOT_FIELD, submitLead } from '../utils/leads'
 
 export default function ApplyPage() {
   const [submitted, setSubmitted] = useState(false)
@@ -47,6 +48,7 @@ export default function ApplyPage() {
         courseId,
         courseTitle: courses.find((course) => course.id === courseId)?.title,
         city: readField('city'),
+        [LEAD_HONEYPOT_FIELD]: readField(LEAD_HONEYPOT_FIELD),
       })
       setSubmitted(true)
     } catch {
@@ -72,6 +74,7 @@ export default function ApplyPage() {
           <>
             <p className="text-description leading-6 text-body">{applyCopy.intro}</p>
             <form className="stack-form" onSubmit={handleSubmit}>
+              <HoneypotField />
               <label className="stack-field block">
                 <span className="text-xs font-semibold text-navy">Full name</span>
                 <input

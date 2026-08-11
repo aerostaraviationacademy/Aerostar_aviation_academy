@@ -10,6 +10,15 @@ import { getLeadAttribution, type LeadAttribution } from './leadAttribution'
 
 export const FAST_TRACK_PATH_PREFIX = '/fasttrackcourses'
 
+/**
+ * Form field name of the spam trap rendered by `components/ui/HoneypotField`.
+ * It doubles as the payload key so the two can never drift apart. Named like a
+ * plausible real field so a bot has no reason to skip it, but not one of the
+ * browser autofill tokens (name / email / tel / organization / address-*),
+ * which would risk a genuine visitor tripping the trap.
+ */
+export const LEAD_HONEYPOT_FIELD = 'website'
+
 export type LeadSource =
   | 'fast_track'
   | 'brochure'
@@ -55,6 +64,8 @@ export type LeadPayload = {
   city?: string
   campusPreference?: string
   state?: string
+  /** Spam trap. Always empty from a real visitor; the route drops anything else. */
+  [LEAD_HONEYPOT_FIELD]?: string
   /** Matches the documented API shape. Derived from `attribution.params`. */
   utm: LeadUtm
   /** Everything captured, including click ids (fbclid/gclid) and landing page. */
